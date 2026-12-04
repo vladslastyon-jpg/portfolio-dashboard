@@ -663,6 +663,30 @@ body {
 
 /* ---------------- Real estate calculator ---------------- */
 .re-inputs-panel { grid-column: span 12; }
+.re-inputs-panel .panel-header { flex-wrap: wrap; gap: 12px; }
+.re-rent-only[hidden] { display: none !important; }
+.re-mode-toggle {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.re-mode-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.re-mode-btn.is-active {
+  background: var(--accent-brass);
+  color: #191204;
+  font-weight: 600;
+}
 .re-inputs-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="style.css?v=36" />
+<link rel="stylesheet" href="style.css?v=37" />
 </head>
 <body>
 
@@ -978,19 +978,23 @@
   <section class="panel re-inputs-panel" aria-label="Параметры объекта и кредита">
     <div class="panel-header">
       <h2>Калькулятор доходности недвижимости</h2>
-      <span class="panel-note">покупка в кредит + аренда · меняй значения — всё пересчитается сразу</span>
+      <span class="panel-note" id="reModeNote">покупка в кредит + аренда · меняй значения — всё пересчитается сразу</span>
+      <div class="re-mode-toggle" role="group" aria-label="Назначение покупки">
+        <button class="re-mode-btn is-active" data-re-mode="rent">Аренда</button>
+        <button class="re-mode-btn" data-re-mode="own">Своё</button>
+      </div>
     </div>
     <div class="re-inputs-grid">
       <label class="pension-input">
         <span class="figure-label">Цена покупки, €</span>
         <input type="number" id="rePrice" value="600000" min="0" step="1000" />
       </label>
-      <label class="pension-input">
+      <label class="pension-input re-rent-only">
         <span class="figure-label">Аренда, €/мес</span>
         <input type="number" id="reRentMonthly" value="760" min="0" step="10" />
       </label>
       <label class="pension-input">
-        <span class="figure-label">Невозмещаемые расходы по дому, €/мес</span>
+        <span class="figure-label" id="reNonRecovLabel">Невозмещаемые расходы по дому, €/мес</span>
         <input type="number" id="reNonRecovMonthly" value="150" min="0" step="10" />
       </label>
       <label class="pension-input">
@@ -1005,15 +1009,15 @@
         <span class="figure-label">Срок кредита, лет</span>
         <input type="number" id="reLoanTermYears" value="15" min="1" max="30" step="1" />
       </label>
-      <label class="pension-input">
+      <label class="pension-input re-rent-only">
         <span class="figure-label">Доля здания в цене, %</span>
         <input type="number" id="reBuildingShare" value="80" min="0" max="100" step="1" />
       </label>
-      <label class="pension-input">
+      <label class="pension-input re-rent-only">
         <span class="figure-label">Ставка амортизации AfA, %</span>
         <input type="number" id="reDepreciationRate" value="2" min="0" max="10" step="0.1" />
       </label>
-      <label class="pension-input">
+      <label class="pension-input re-rent-only">
         <span class="figure-label">Предельная налог. ставка, %</span>
         <input type="number" id="reMarginalTaxRate" value="42" min="0" max="48" step="0.5" />
       </label>
@@ -1023,7 +1027,7 @@
 
   <section class="panel re-slider-panel" aria-label="Первый взнос и доплата">
     <div class="panel-header">
-      <h2>Первый взнос ↔ Доплата</h2>
+      <h2 id="reSliderTitle">Первый взнос ↔ Доплата</h2>
       <span class="panel-note">двигай любой слайдер — второй пересчитается мгновенно</span>
     </div>
     <div class="re-slider-row">
@@ -1035,7 +1039,7 @@
     </div>
     <div class="re-slider-row">
       <div class="re-slider-label-row">
-        <span class="figure-label">Доплата, €/мес (1-й год)</span>
+        <span class="figure-label" id="reTopUpLabel">Доплата, €/мес (1-й год)</span>
         <span class="re-slider-value" id="reTopUpValue">—</span>
       </div>
       <input type="range" id="reTopUpSlider" min="0" max="1" step="1" value="0" />
@@ -1059,7 +1063,7 @@
     </div>
     <div class="kpi-divider" aria-hidden="true"></div>
     <div class="kpi-cell">
-      <div class="kpi-label">Доплата, €/мес (год 1)</div>
+      <div class="kpi-label" id="reKpiTopUpLabel">Доплата, €/мес (год 1)</div>
       <div class="kpi-value" id="reKpiTopUpYear1">—</div>
     </div>
   </section>
@@ -1373,6 +1377,6 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="config.js?v=14"></script>
-<script src="app.js?v=45"></script>
+<script src="app.js?v=46"></script>
 </body>
 </html>

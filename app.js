@@ -2529,8 +2529,55 @@ const RE_BASE_INPUT_IDS = [
   "reInterestRate", "reLoanTermYears", "reBuildingShare", "reDepreciationRate", "reMarginalTaxRate",
 ];
 
+/* Режим калькулятора: "rent" — покупка под сдачу (аренда, AfA, налоговый эффект),
+ * "own" — для собственного проживания (ни аренды, ни налогового эффекта, ни амортизации). */
+const RE_MODE_STORAGE_KEY = "reMode";
+let reMode = "rent";
+try { if (localStorage.getItem(RE_MODE_STORAGE_KEY) === "own") reMode = "own"; } catch (e) { /* без сохранения */ }
+
+const RE_MODE_TEXT = {
+  rent: {
+    note: "покупка в кредит + аренда · меняй значения — всё пересчитается сразу",
+    nonRecov: "Невозмещаемые расходы по дому, €/мес",
+    sliderTitle: "Первый взнос ↔ Доплата",
+    topUp: "Доплата, €/мес (1-й год)",
+    kpiTopUp: "Доплата, €/мес (год 1)",
+  },
+  own: {
+    note: "покупка в кредит для собственного проживания · без аренды, налогового вычета и амортизации",
+    nonRecov: "Расходы по дому (Hausgeld), €/мес",
+    sliderTitle: "Первый взнос ↔ Ежемесячная нагрузка",
+    topUp: "Нагрузка, €/мес (кредит + расходы по дому)",
+    kpiTopUp: "Нагрузка, €/мес",
+  },
+};
+
+function applyRealEstateMode() {
+  const t = RE_MODE_TEXT[reMode];
+  document.querySelectorAll(".re-mode-btn").forEach((b) => b.classList.toggle("is-active", b.dataset.reMode === reMode));
+  document.querySelectorAll(".re-rent-only").forEach((el) => { el.hidden = reMode === "own"; });
+  document.getElementById("reModeNote").textContent = t.note;
+  document.getElementById("reNonRecovLabel").textContent = t.nonRecov;
+  document.getElementById("reSliderTitle").textContent = t.sliderTitle;
+  document.getElementById("reTopUpLabel").textContent = t.topUp;
+  document.getElementById("reKpiTopUpLabel").textContent = t.kpiTopUp;
+}
+
 function getRealEstateBaseInputs() {
   const pct = (id) => (parseNum(document.getElementById(id).value) || 0) / 100;
+  if (reMode === "own") {
+    return {
+      price: parseNum(document.getElementById("rePrice").value) || 0,
+      rentMonthly: 0,
+      nonRecovMonthly: parseNum(document.getElementById("reNonRecovMonthly").value) || 0,
+      purchaseCostRate: pct("rePurchaseCostRate"),
+      interestRate: pct("reInterestRate"),
+      loanTermYears: Math.max(1, Math.min(30, Math.round(parseNum(document.getElementById("reLoanTermYears").value)) || 1)),
+      buildingShare: 0,
+      depreciationRate: 0,
+      marginalTaxRate: 0,
+    };
+  }
   return {
     price: parseNum(document.getElementById("rePrice").value) || 0,
     rentMonthly: parseNum(document.getElementById("reRentMonthly").value) || 0,
@@ -2632,6 +2679,15 @@ function renderRealEstate(source) {
 }
 
 function wireRealEstateInputs() {
+  document.querySelectorAll(".re-mode-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      reMode = btn.dataset.reMode === "own" ? "own" : "rent";
+      try { localStorage.setItem(RE_MODE_STORAGE_KEY, reMode); } catch (e) { /* без сохранения */ }
+      applyRealEstateMode();
+      renderRealEstate("equity");
+    });
+  });
+  applyRealEstateMode();
   RE_BASE_INPUT_IDS.forEach((id) => {
     document.getElementById(id).addEventListener("input", () => renderRealEstate("equity"));
   });
